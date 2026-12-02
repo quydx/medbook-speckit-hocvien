@@ -294,7 +294,6 @@ async function rejectOffer(offerId, user) {
   await expireIfNeeded(id);
 
   const client = await getClient();
-  let slotId = null;
   try {
     await client.query("begin");
     const peek = await waitlistRepository.peekOffer(client, id);
@@ -319,7 +318,6 @@ async function rejectOffer(offerId, user) {
       detail: { offerId: id },
     });
     await waitlistRepository.insertSlotEvent(client, offer.slotId);
-    slotId = offer.slotId;
 
     await client.query("commit");
   } catch (error) {
