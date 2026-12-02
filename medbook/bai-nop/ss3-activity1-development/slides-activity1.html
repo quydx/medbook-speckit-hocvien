@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedBook Waitlist — Activity 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --dark: #14213D;
+  --light: #F6F7F4;
+  --light-2: #E8EDF1;
+  --ink: #1B2638;
+  --body: #3C4A5C;
+  --muted: #5B6878;
+  --accent: #0F766E;
+  --accent-tint: #DCEFEC;
+  --warn: #A1460C;
+  --warn-tint: #FBEBDD;
+  --line: #C9D3DC;
+  --on-dark: #EEF2F5;
+  --on-dark-2: #B9C6D4;
+  --code-bg: #14213D;
+  --code-ink: #DDE6EE;
+  --code-comment: #8FA9C4;
+  --code-string: #F2C38B;
+  --code-key: #6FD3C6;
+}
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  color: var(--ink);
+}
+
+section {
+  padding: 128px;
+  background: var(--light);
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  box-sizing: border-box;
+}
+
+section.dark {
+  background: var(--dark);
+}
+
+h1, h2, h3 {
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+}
+
+h1 {
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--light);
+}
+
+h2 {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--dark);
+}
+
+h3 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--dark);
+}
+
+p {
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--body);
+}
+
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+section.dark .eyebrow {
+  color: #6FD3C6;
+}
+
+section.dark .lede {
+  font-size: 36px;
+  color: var(--on-dark);
+}
+
+section.dark .meta {
+  font-size: 24px;
+  color: var(--on-dark-2);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.note {
+  font-size: 24px;
+  color: var(--muted);
+}
+
+/* ───── Thẻ ───── */
+
+.card {
+  background: #FFFFFF;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.card.accent {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+}
+
+.card.warn {
+  background: var(--warn-tint);
+  border-color: var(--warn);
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 32px;
+  font-size: 26px;
+  line-height: 1.4;
+  color: var(--body);
+}
+
+.card li {
+  margin-bottom: 8px;
+}
+
+.card .small {
+  font-size: 24px;
+}
+
+.tag {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.card.warn .tag {
+  color: var(--warn);
+}
+
+/* ───── Code ───── */
+
+.code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  line-height: 1.55;
+  color: var(--code-ink);
+  background: var(--code-bg);
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-sizing: border-box;
+}
+
+.code .c {
+  color: var(--code-comment);
+}
+
+.code .s {
+  color: var(--code-string);
+}
+
+.code .k {
+  color: var(--code-key);
+}
+
+.split {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.split .code {
+  width: 1060px;
+}
+
+.split .notes {
+  flex: 1;
+}
+
+/* ───── Luồng nghiệp vụ ───── */
+
+.steps-row {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.stepcard {
+  flex: 1;
+  background: #FFFFFF;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stepcard .num {
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.stepcard p {
+  font-size: 24px;
+}
+
+.stepcard.hl {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.stepcard.hl .num,
+.stepcard.hl h3,
+.stepcard.hl p {
+  color: #FFFFFF;
+}
+
+.arrow-col {
+  display: flex;
+  align-items: center;
+}
+
+.arrow-col x-shape {
+  width: 40px;
+  height: 26px;
+  background: var(--accent);
+}
+
+/* ───── Bảng ───── */
+
+.grid-table {
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.mono {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+.row {
+  display: flex;
+  gap: 32px;
+}
+
+.row > .card {
+  flex: 1;
+}
+
+/* ───── Luồng T6 ───── */
+
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  flex: 1;
+}
+
+.flow .card {
+  width: 380px;
+}
+
+.flow .card.wide {
+  width: 700px;
+}
+
+.flow .arrow-col x-shape {
+  width: 48px;
+  height: 30px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step {
+  font-size: 25px;
+  line-height: 1.35;
+  color: var(--body);
+}
+
+.step b {
+  color: var(--ink);
+}
+
+/* ───── Thống kê ───── */
+
+.stat {
+  background: #FFFFFF;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat .big {
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.stat .lbl {
+  font-size: 24px;
+}
+
+/* ───── Chuyển động: hiện dần khi tới slide ───── */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.in {
+  animation: rise 420ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+
+/* ───── Trình chiếu trong trình duyệt ───── */
+html, body { margin: 0; height: 100%; background: #0B1222; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; display: none; }
+#stage > section.active { display: flex; }
+section h1, section h2, section h3, section p { margin: 0; }
+section aside { display: none; }
+x-shape { display: block; }
+x-shape[kind="arrow-right"] { clip-path: polygon(0 30%, 60% 30%, 60% 0, 100% 50%, 60% 100%, 60% 70%, 0 70%); }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 0.35em 0.6em; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--dark); background: var(--light-2); }
+#hud { position: fixed; right: 16px; bottom: 12px; font: 14px Inter, Arial, sans-serif; color: #B9C6D4; }
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: none; }
+  #stage { position: static; transform: none !important; }
+  #stage > section { display: flex !important; position: relative; break-after: page; }
+  #hud { display: none; }
+  .in { animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow">SESSION 3 · ACTIVITY 1 · AI-ASSISTED DEVELOPMENT</p>
+<div class="spacer"></div>
+<h1>Danh sách chờ MedBook: luồng và code</h1>
+<p class="lede">Trọng tâm: task T6 — bệnh nhân chấp nhận đề xuất khung giờ (US-07)</p>
+<div class="spacer"></div>
+<p class="meta">Node 20 · Express 4 · PostgreSQL 16 · kiến trúc Outbox + worker trong tiến trình</p>
+<aside>Phần trình bày đi theo đường đi của dữ liệu: slot trống, chọn người, gửi đề xuất, bệnh nhân chấp nhận. Ở mỗi bước nêu input, code xử lý gì, và output.</aside>
+</section>
+<section id="overview" data-transition="fade">
+<p class="eyebrow">LUỒNG NGHIỆP VỤ</p>
+<h2>Từ slot trống đến lịch hẹn mới, không cần gọi điện</h2>
+<div class="steps-row">
+<div class="stepcard in" style="--i:0"><p class="num">1</p><h3>Slot trống</h3><p>Hủy lịch, hoặc nhân viên mở lại slot đang chặn</p></div>
+<div class="arrow-col in" style="--i:1"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stepcard in" style="--i:2"><p class="num">2</p><h3>Chọn người</h3><p>Cùng chuyên khoa · ưu tiên y tế cao trước · vào danh sách trước</p></div>
+<div class="arrow-col in" style="--i:3"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stepcard in" style="--i:4"><p class="num">3</p><h3>Gửi đề xuất</h3><p>Một người mỗi lần · hạn 15 phút · hiện trong ứng dụng</p></div>
+<div class="arrow-col in" style="--i:5"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stepcard hl in" style="--i:6"><p class="num">4</p><h3>Chấp nhận</h3><p>Task T6 · hoặc từ chối · hoặc để hết hạn</p></div>
+<div class="arrow-col in" style="--i:7"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stepcard in" style="--i:8"><p class="num">5</p><h3>Có lịch hẹn</h3><p>Chờ nhân viên xác nhận như lịch thường</p></div>
+</div>
+<div class="row">
+<div class="card in" style="--i:9"><p class="tag">TỪ CHỐI HOẶC HẾT HẠN</p><p>Quay lại bước 2, mời người kế tiếp. Người từ chối vẫn ở danh sách chờ.</p></div>
+<div class="card in" style="--i:10"><p class="tag">HẾT NGƯỜI PHÙ HỢP</p><p>Không tạo đề xuất. Slot vẫn trống, ai cũng đặt trực tiếp được.</p></div>
+</div>
+<aside>Đây là luồng mà code hiện thực. Bước 1 là điểm kích hoạt trong luồng cũ, bước 2 và 3 do Offer Engine chạy nền, bước 4 là task T6 mà nhóm đi sâu.</aside>
+</section>
+<section id="arch" data-transition="fade">
+<p class="eyebrow">TỔ CHỨC CODE</p>
+<h2>Code chia thành 5 lớp, mỗi lớp một việc</h2>
+<div class="split">
+<table class="grid-table in" style="--i:0; width:1060px; font-size:24px">
+<tr><th style="width:18%">Lớp</th><th style="width:38%">File</th><th style="width:44%">Làm gì</th></tr>
+<tr><td>Giao diện</td><td>views/patient.js, staff.js</td><td>Thẻ đề xuất có đếm ngược, form danh sách chờ</td></tr>
+<tr><td>Route</td><td>waitlist.routes.js</td><td>7 endpoint mới; chỉ nhận và trả HTTP</td></tr>
+<tr><td>Service</td><td>offerService, waitlistService, offerEngine</td><td>Giao dịch, khóa dòng, điều phối</td></tr>
+<tr><td>Luật</td><td>rules/waitlistRules.js</td><td>Hàm thuần: ai hợp lệ, ai trước, còn hạn không</td></tr>
+<tr><td>Repository</td><td>offer-, waitlist-, slotEventRepository</td><td>Chỉ SQL tham số hóa</td></tr>
+<tr><td>CSDL</td><td>db/migrate.js</td><td>3 bảng mới, 2 chỉ mục chống trùng</td></tr>
+</table>
+<div class="notes card accent in" style="--i:1">
+<p class="tag">CHẠY NỀN</p>
+<h3>Worker mỗi 5 giây</h3>
+<p class="small">offerWorker gọi offerEngine.runOnce(): xử lý đề xuất hết hạn, rồi đọc sự kiện trong slot_events.</p>
+<h3>Service không gọi service</h3>
+<p class="small">Hủy lịch chỉ ghi sự kiện; worker làm phần còn lại.</p>
+</div>
+</div>
+<aside>Luật nghiệp vụ được tách thành hàm thuần trong waitlistRules, nên repository chỉ lấy dữ liệu và có thể test luật mà không cần CSDL. 16 endpoint cũ giữ nguyên.</aside>
+</section>
+<section id="data" data-transition="fade">
+<p class="eyebrow">DỮ LIỆU</p>
+<h2>3 bảng mới, trạng thái chỉ đi một chiều</h2>
+<table class="grid-table in" style="--i:0; font-size:24px">
+<tr><th style="width:22%">Bảng</th><th style="width:46%">Lưu gì</th><th style="width:32%">Chống trùng</th></tr>
+<tr><td>waitlist_entries</td><td>Bệnh nhân, chuyên khoa, bác sĩ (tùy chọn), mức ưu tiên, trạng thái</td><td>1 mục đang chờ / bệnh nhân / chuyên khoa</td></tr>
+<tr><td>slot_offers</td><td>Slot, mục chờ, trạng thái, hạn expires_at</td><td>1 đề xuất đang chờ / slot</td></tr>
+<tr><td>slot_events</td><td>Sự kiện slot_freed, offer_closed; đã xử lý chưa và kết quả</td><td>Hàng đợi cho worker</td></tr>
+</table>
+<div class="row">
+<div class="card in" style="--i:1"><p class="tag">ĐỀ XUẤT</p><p class="mono" style="font-size:24px">pending → accepted | declined | expired | invalidated</p></div>
+<div class="card in" style="--i:2"><p class="tag">MỤC CHỜ</p><p class="mono" style="font-size:24px">waiting → scheduled | removed</p></div>
+</div>
+<p class="note">Mọi phép đổi trạng thái đều có điều kiện, ví dụ chỉ đổi khi còn pending, nên hai request không ghi đè nhau.</p>
+<aside>Hai chỉ mục duy nhất là lớp phòng thủ cuối ở tầng CSDL: không thể có hai đề xuất đang chờ cho một slot, và một bệnh nhân không có hai mục đang chờ trong cùng chuyên khoa.</aside>
+</section>
+<section id="trigger" data-transition="fade">
+<p class="eyebrow">BƯỚC 1 · KÍCH HOẠT</p>
+<h2>Hủy lịch chỉ ghi thêm một dòng sự kiện</h2>
+<div class="split">
+<p class="code in" style="--i:0"><span class="c">// appointmentService.cancelAppointment()</span><br><span class="k">await</span> client.query(<span class="s">"begin"</span>);<br><span class="k">const</span> appt = <span class="k">await</span> appointmentRepository<br>&#160;&#160;.findForUpdate(client, id);<br><span class="k">await</span> appointmentRepository<br>&#160;&#160;.updateStatus(client, id, <span class="s">"cancelled"</span>);<br><span class="k">await</span> slotRepository<br>&#160;&#160;.updateStatus(client, appt.slot_id, <span class="s">"available"</span>);<br><span class="c">// mới: báo "slot vừa trống" cho danh sách chờ</span><br><span class="k">await</span> slotEventRepository.create(client, {<br>&#160;&#160;slotId: appt.slot_id,<br>&#160;&#160;kind: <span class="s">"slot_freed"</span>,<br>&#160;&#160;reason: <span class="s">"appointment_cancelled"</span>,<br>});<br><span class="k">await</span> client.query(<span class="s">"commit"</span>);</p>
+<div class="notes card in" style="--i:1">
+<p class="tag">INPUT</p>
+<p class="small">POST /api/appointments/:id/cancel</p>
+<p class="tag">XỬ LÝ</p>
+<p class="small">Thêm 1 dòng vào slot_events trong cùng giao dịch hủy. Không gọi Offer Engine.</p>
+<p class="tag">OUTPUT</p>
+<p class="small">Phản hồi API giữ nguyên như cũ; worker thấy sự kiện trong vòng 5 giây.</p>
+<p class="tag">VÌ SAO</p>
+<p class="small">Hủy thành công thì sự kiện chắc chắn đã ghi, kể cả khi server dừng ngay sau đó.</p>
+</div>
+</div>
+<aside>Nhân viên mở lại slot đang chặn cũng đi đúng cách này: updateSlot giờ chạy trong giao dịch có khóa dòng, và khi slot đổi từ booked sang available thì ghi sự kiện slot_freed với lý do slot_reopened. Tạo slot mới không ghi sự kiện.</aside>
+</section>
+<section id="engine" data-transition="fade">
+<p class="eyebrow">BƯỚC 2–3 · CHỌN NGƯỜI VÀ GỬI ĐỀ XUẤT</p>
+<h2>Offer Engine: mỗi sự kiện ra tối đa một đề xuất</h2>
+<div class="split">
+<p class="code in" style="--i:0"><span class="c">// offerEngine.offerSlot(client, id) — chạy trong worker</span><br><span class="k">const</span> slot = <span class="k">await</span> slotRepository.findForUpdate(client, id);<br><span class="k">if</span> (slot.status !== <span class="s">"available"</span>) <span class="k">return</span> <span class="s">"slot_unavailable"</span>;<br><span class="k">if</span> (<span class="k">await</span> offerRepository.findPendingBySlot(client, id))<br>&#160;&#160;<span class="k">return</span> <span class="s">"already_offered"</span>;<br><span class="k">if</span> (rules.isTooLateToOffer(ctx.minutesUntilStart, 30))<br>&#160;&#160;<span class="k">return</span> <span class="s">"too_late"</span>;<br><span class="k">const</span> candidates =<br>&#160;&#160;<span class="k">await</span> waitlistRepository.findCandidatesForSlot(client, id);<br><span class="k">const</span> chosen = rules.pickCandidate(candidates, ctx);<br><span class="k">if</span> (!chosen) <span class="k">return</span> <span class="s">"no_candidate"</span>;<br><span class="k">await</span> offerRepository.create(client,<br>&#160;&#160;{ slotId: id, entryId: chosen.id, ttlMinutes: 15 });<br><span class="k">return</span> <span class="s">"offered"</span>;</p>
+<div class="notes card accent in" style="--i:1">
+<p class="tag">INPUT</p>
+<p class="small">Một sự kiện slot_freed hoặc offer_closed, nhận bằng FOR UPDATE SKIP LOCKED</p>
+<p class="tag">LUẬT (waitlistRules)</p>
+<ul class="small">
+<li>isEligible: đúng chuyên khoa, đúng bác sĩ nếu có chỉ định, không trùng giờ, chưa từ chối slot này</li>
+<li>compareByInviteOrder: khẩn cấp, rồi cao, rồi thường; cùng mức thì ai vào trước</li>
+</ul>
+<p class="tag">OUTPUT</p>
+<p class="small">Một đề xuất pending hạn 15 phút, hoặc lý do không mời</p>
+</div>
+</div>
+<aside>Code trên được rút gọn từ src/services/offerEngine.js. ctx là bác sĩ, chuyên khoa và số phút tới giờ khám, đọc bằng findOfferContext theo APP_TIMEZONE. Repository chỉ trả dữ kiện; quyết định ai được mời nằm trong waitlistRules. Từ chối hoặc hết hạn ghi sự kiện offer_closed, và engine chạy lại đúng đoạn code này để mời người kế tiếp.</aside>
+</section>
+<section id="flow" data-transition="fade">
+<p class="eyebrow">BƯỚC 4 · TASK T6 · CHẤP NHẬN ĐỀ XUẤT</p>
+<h2>Input, xử lý trong một giao dịch, output</h2>
+<div class="flow">
+<div class="card in" style="--i:0">
+<p class="tag">INPUT</p>
+<h3>Yêu cầu chấp nhận</h3>
+<ul>
+<li>POST /api/offers/:id/accept</li>
+<li>Bệnh nhân đang đăng nhập</li>
+<li>type: in_person hoặc online</li>
+</ul>
+</div>
+<div class="arrow-col in" style="--i:1"><x-shape kind="arrow-right"></x-shape></div>
+<div class="card accent wide in" style="--i:2">
+<p class="tag">XỬ LÝ · offerService.acceptOffer</p>
+<div class="steps">
+<p class="step"><b>1.</b> Thiếu hoặc sai type → 400</p>
+<p class="step"><b>2.</b> Khóa slot, rồi khóa đề xuất</p>
+<p class="step"><b>3.</b> Không phải chủ đề xuất → 403</p>
+<p class="step"><b>4.</b> Hết hạn hoặc không còn chờ → 409</p>
+<p class="step"><b>5.</b> Slot đã bị người khác đặt → 409</p>
+<p class="step"><b>6.</b> Đã có lịch trùng giờ → 409</p>
+<p class="step"><b>7.</b> Ghi cùng lúc: lịch, slot, đề xuất, mục chờ</p>
+<p class="step"><b>8.</b> Vô hiệu đề xuất khác của cùng mục chờ</p>
+</div>
+</div>
+<div class="arrow-col in" style="--i:3"><x-shape kind="arrow-right"></x-shape></div>
+<div class="card in" style="--i:4">
+<p class="tag">OUTPUT</p>
+<h3>201 + lịch hẹn</h3>
+<ul>
+<li>Lịch: chờ xác nhận</li>
+<li>Slot: đã đặt</li>
+<li>Đề xuất: đã nhận</li>
+<li>Mục chờ: đã xếp lịch</li>
+</ul>
+</div>
+</div>
+<aside>Mọi kiểm tra chạy sau khi đã khóa slot và đề xuất, nên trạng thái đọc được không thể đổi giữa chừng. Bất kỳ bước nào lỗi thì cả giao dịch rollback, không để lại lịch hẹn dở dang.</aside>
+</section>
+<section id="accept" data-transition="fade">
+<p class="eyebrow">TASK T6 · CODE</p>
+<h2>Bên trong giao dịch chấp nhận</h2>
+<div class="split">
+<p class="code in" style="--i:0"><span class="c">// offerService.acceptOffer() — rút gọn</span><br><span class="k">const</span> slot&#160; = <span class="k">await</span> slotRepo.findForUpdate(client, slotId);<br><span class="k">const</span> offer = <span class="k">await</span> offerRepo.findForUpdate(client, offerId);<br>assertOwner(offer, user);&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">// 403</span><br>assertRespondable(offer);&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">// 409 hết hạn</span><br><span class="k">if</span> (slot.status !== <span class="s">"available"</span>)<br>&#160;&#160;<span class="k">throw</span> httpError(409, <span class="s">"Khung giờ đã được đặt"</span>);<br><span class="k">if</span> (<span class="k">await</span> appointmentRepo.hasOverlappingActive(<br>&#160;&#160;&#160;&#160;&#160;&#160;client, user.patientId, slotId))<br>&#160;&#160;<span class="k">throw</span> httpError(409, <span class="s">"Bạn đã có lịch hẹn trùng giờ"</span>);<br><span class="k">await</span> waitlistRepo.markScheduled(client, offer.entryId);<br><span class="k">await</span> slotRepo.updateStatus(client, slotId, <span class="s">"booked"</span>);<br><span class="k">const</span> appt = <span class="k">await</span> appointmentRepo.create(client, {…});<br><span class="k">await</span> offerRepo.markAccepted(client, offerId, appt.id);<br><span class="k">await</span> client.query(<span class="s">"commit"</span>);</p>
+<div class="notes card in" style="--i:1">
+<p class="tag">THỨ TỰ KHÓA</p>
+<p class="small">Slot, rồi đề xuất, rồi mục chờ — cùng một thứ tự ở mọi luồng để tránh deadlock.</p>
+<p class="tag">HẾT HẠN</p>
+<p class="small">So expires_at với now() của CSDL ngay trong giao dịch, không phụ thuộc worker đã chạy hay chưa.</p>
+<p class="tag">LỖI GIỮA CHỪNG</p>
+<p class="small">Rollback toàn bộ. Lỗi trùng chỉ mục đổi thành 409 tiếng Việt, không lộ SQL.</p>
+</div>
+</div>
+<aside>Code rút gọn từ src/services/offerService.js, dòng 46 đến 104. Không gọi lại bookAppointment của luồng cũ, vì service không được gọi service và vì hàm cũ đổi âm thầm giá trị type lạ; thay vào đó dùng lại repository và mẫu giao dịch của nó.</aside>
+</section>
+<section id="race" data-transition="fade">
+<p class="eyebrow">TASK T6 · ĐỒNG THỜI</p>
+<h2>Hai người tranh một slot: đúng một người thành công</h2>
+<table class="grid-table in" style="--i:0">
+<tr><th style="width:12%">Lúc</th><th style="width:44%">An — chấp nhận đề xuất</th><th style="width:44%">Nam — đặt trực tiếp</th></tr>
+<tr><td>t1</td><td>BEGIN, khóa slot (FOR UPDATE)</td><td>BEGIN, chờ khóa slot</td></tr>
+<tr><td>t2</td><td>Tạo lịch, slot → booked, COMMIT</td><td>Vẫn chờ</td></tr>
+<tr><td>t3</td><td>201 + lịch hẹn</td><td>Có khóa, thấy slot đã đặt → 409</td></tr>
+</table>
+<div class="row">
+<div class="card in" style="--i:1"><p class="tag">LỚP 1 · KHÓA DÒNG</p><p class="small">Ai khóa slot trước thì làm trước, người sau đọc trạng thái mới.</p></div>
+<div class="card in" style="--i:2"><p class="tag">LỚP 2 · CHỈ MỤC ĐỀ XUẤT</p><p class="small">Một slot không thể có hai đề xuất đang chờ.</p></div>
+<div class="card in" style="--i:3"><p class="tag">LỚP 3 · CHỈ MỤC LỊCH HẸN</p><p class="small">CSDL chặn lịch thứ hai nếu code có lỗi → 409.</p></div>
+</div>
+<aside>Nếu Nam khóa trước thì ngược lại: Nam được 201, An nhận 409 "Khung giờ đã được đặt" và vẫn ở danh sách chờ. Bấm chấp nhận hai lần cũng đi qua cùng cơ chế: lần sau thấy đề xuất đã nhận và trả 409.</aside>
+</section>
+<section id="tests" data-transition="fade">
+<p class="eyebrow">KIỂM CHỨNG</p>
+<h2>Code được kiểm bằng test viết từ AC</h2>
+<div class="split">
+<p class="code in" style="--i:0"><span class="c">// tests/waitlist.test.js — rút gọn</span><br>test(<span class="s">"chấp nhận và đặt trực tiếp cùng lúc"</span>, <span class="k">async</span> () =&gt; {<br>&#160;&#160;<span class="k">const</span> { slotId, offer } = <span class="k">await</span> offerForAn();<br>&#160;&#160;<span class="k">const</span> results = <span class="k">await</span> Promise.all([<br>&#160;&#160;&#160;&#160;accept(USER.AN, offer.id),<br>&#160;&#160;&#160;&#160;book(USER.NAM, slotId),<br>&#160;&#160;]);<br>&#160;&#160;<span class="k">const</span> codes = results.map((r) =&gt; r.status).sort();<br>&#160;&#160;assert.deepEqual(codes, [201, 409]);<br>&#160;&#160;assert.equal(<span class="k">await</span> activeAppointmentCount(slotId), 1);<br>});</p>
+<div class="notes">
+<div class="row" style="flex-direction:column; gap:20px">
+<div class="stat in" style="--i:1"><p class="big">13</p><p class="lbl">unit test thuần cho luật trong waitlistRules, không cần CSDL</p></div>
+<div class="stat in" style="--i:2"><p class="big">29</p><p class="lbl">test qua API và PostgreSQL thật: 13 cho T6, 3 test đồng thời</p></div>
+<div class="stat in" style="--i:3"><p class="big">12/12</p><p class="lbl">AC của US-07 có test trỏ về</p></div>
+</div>
+</div>
+</div>
+<p class="note">Chạy bằng npm test, các file test chạy tuần tự vì dùng chung một CSDL.</p>
+<aside>Test không mock CSDL, vì luật quan trọng nhất của T6 nằm ở PostgreSQL: khóa dòng, chỉ mục duy nhất, hạn theo giờ CSDL. Hết hạn được kiểm bằng cách đẩy expires_at về quá khứ thay vì chờ 15 phút. Trạng thái hiện tại: test đã viết, chưa chạy trên máy có Node và PostgreSQL.</aside>
+</section>
+</div>
+<div id="hud"></div>
+<script>
+
+const stage = document.getElementById('stage');
+const slides = [...stage.children];
+const hud = document.getElementById('hud');
+let index = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(7), 10) || 1) - 1));
+
+function fit() {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const x = (innerWidth - 1920 * scale) / 2;
+  const y = (innerHeight - 1080 * scale) / 2;
+  stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+}
+
+function show(i) {
+  index = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, n) => s.classList.toggle('active', n === index));
+  hud.textContent = `${index + 1} / ${slides.length}  ·  ← →  ·  F: toàn màn hình  ·  Ctrl+P: xuất PDF`;
+  history.replaceState(null, '', `#slide-${index + 1}`);
+}
+
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) show(index + 1);
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) show(index - 1);
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
+});
+addEventListener('click', (e) => show(index + (e.clientX < innerWidth / 3 ? -1 : 1)));
+addEventListener('resize', fit);
+fit();
+show(index);
+
+</script>
+</body>
+</html>

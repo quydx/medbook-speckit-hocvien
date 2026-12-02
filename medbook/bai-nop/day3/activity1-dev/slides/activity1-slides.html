@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Activity 1 — Waiting List Dev Package</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400..600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f172a;
+  --paper: #f8fafc;
+  --muted: #64748b;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --good: #15803d;
+  --good-soft: #dcfce7;
+  --bad: #b91c1c;
+  --bad-soft: #fee2e2;
+  --line: #e2e8f0;
+}
+
+/* Khung trang: mỗi slide 1920x1080, một trang khi in */
+@page { size: 1920px 1080px; margin: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #cbd5e1; }
+section {
+  width: 1920px;
+  height: 1080px;
+  padding: 128px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto 48px;
+  break-after: page;
+  page-break-after: always;
+}
+section:last-of-type { break-after: auto; page-break-after: auto; }
+@media print {
+  body { background: none; }
+  section { margin: 0; }
+}
+
+/* deck.css */
+section {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", sans-serif;
+}
+h1, h2, h3 { font-family: "Space Grotesk", sans-serif; margin: 0; font-weight: 600; }
+p { margin: 0; }
+.kicker {
+  font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); font-weight: 700; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.kicker::before {
+  content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft);
+}
+.cover .kicker::before { background: #60a5fa; box-shadow: 0 0 0 5px rgba(96,165,250,0.18); }
+.cover { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; justify-content: center; }
+.cover .kicker { color: #60a5fa; }
+.footer {
+  position: absolute; bottom: 64px; left: 128px; right: 128px;
+  display: flex; justify-content: space-between; font-size: 20px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 16px;
+}
+.footer-dark {
+  position: absolute; bottom: 64px; left: 128px; right: 128px;
+  display: flex; justify-content: space-between; font-size: 20px; color: #94a3b8;
+  border-top: 1px solid #334155; padding-top: 16px;
+}
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 32px;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.07);
+}
+.tag { display: inline-block; padding: 6px 18px; border-radius: 999px; font-size: 19px; font-weight: 700; }
+.tag.done { background: var(--good-soft); color: var(--good); }
+.tag.pending { background: var(--warn-soft); color: var(--warn); }
+.tag.info { background: var(--accent-soft); color: var(--accent); }
+.tag.bad { background: var(--bad-soft); color: var(--bad); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+.stat-row { display: flex; gap: 72px; }
+.stat-num { font-family: "Space Grotesk", sans-serif; font-size: 100px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 22px; color: var(--muted); margin-top: 8px; max-width: 320px; }
+.list-plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.list-plain li { font-size: 23px; padding-left: 28px; position: relative; color: var(--ink); }
+.list-plain li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.gate-pill {
+  display: flex; align-items: center; gap: 16px; padding: 18px 24px; border-radius: 16px;
+  border: 1px solid var(--line); background: #fff;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 20px rgba(15,23,42,0.06);
+}
+.gate-pill.ok { border-color: #bbf7d0; }
+.gate-pill .mark { font-size: 28px; font-weight: 700; }
+.gate-pill.ok .mark { color: var(--good); }
+.gate-pill.no .mark { color: var(--bad); }
+.gate-pill .label { font-size: 22px; }
+</style>
+</head>
+<body>
+
+<section id="cover" class="cover">
+  <div style="position:absolute; top:-220px; right:-220px; width:720px; height:720px; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(37,99,235,0.35), rgba(37,99,235,0) 70%);"></div>
+  <div style="position:absolute; bottom:-260px; right:280px; width:520px; height:520px; border-radius:50%; background:radial-gradient(circle at 60% 40%, rgba(96,165,250,0.18), rgba(96,165,250,0) 70%);"></div>
+  <p class="kicker">MedBook · Day 3 · Activity 1</p>
+  <h1 style="font-size:92px; max-width:1300px; line-height:1.06;">Dynamic Appointment Rescheduling &amp; Waiting List</h1>
+  <p style="font-size:32px; color:#cbd5e1; margin-top:28px; max-width:1150px;">AI-Assisted Development — trình bày kết quả Activity 1 trong 5 phút</p>
+  <div class="footer-dark">
+    <span>Waiting List Feature — Development Package</span>
+    <span>1 / 6</span>
+  </div>
+</section>
+
+<section id="tasks">
+  <p class="kicker">1 · Task thực hiện</p>
+  <h2 style="font-size:50px; max-width:1550px;">17 task, chia theo đúng thứ tự phụ thuộc: dữ liệu → nghiệp vụ → route → UI → test</h2>
+  <div class="grid-5" style="margin-top:64px;">
+    <div class="card" style="display:flex; flex-direction:column; gap:16px; min-height:300px;">
+      <span class="tag done" style="align-self:flex-start;">T1–T5</span>
+      <h3 style="font-size:25px;">Nền dữ liệu</h3>
+      <p style="font-size:19px; color:var(--muted); line-height:1.4;">4 bảng mới + repository tham số hóa cho waitlist</p>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:16px; min-height:300px;">
+      <span class="tag done" style="align-self:flex-start;">T6–T8</span>
+      <h3 style="font-size:25px;">Offer Engine</h3>
+      <p style="font-size:19px; color:var(--muted); line-height:1.4;">Ghi danh, xếp hạng BR-03, accept/reject, lazy-expiry</p>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:16px; min-height:300px;">
+      <span class="tag done" style="align-self:flex-start;">T9–T10</span>
+      <h3 style="font-size:25px;">Nối hệ thống cũ</h3>
+      <p style="font-size:19px; color:var(--muted); line-height:1.4;">Extend appointmentService/slotService, giữ domain tách biệt</p>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:16px; min-height:300px;">
+      <span class="tag done" style="align-self:flex-start;">T11–T15</span>
+      <h3 style="font-size:25px;">API &amp; UI</h3>
+      <p style="font-size:19px; color:var(--muted); line-height:1.4;">8 endpoint REST mới + UI cho Patient và Staff</p>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:16px; min-height:300px;">
+      <span class="tag done" style="align-self:flex-start;">T16–T17</span>
+      <h3 style="font-size:25px;">Test &amp; Docs</h3>
+      <p style="font-size:19px; color:var(--muted); line-height:1.4;">19 test tích hợp + Spec/Dev/QA Package</p>
+    </div>
+  </div>
+  <p style="font-size:23px; color:var(--muted); margin-top:56px; max-width:1600px; line-height:1.5;">
+    Không chọn một tập con: toàn bộ 15 User Story liên quan (US-01 → US-15) trong Specification Package của Day 2 đều được giao task và triển khai đủ 17/17 — không bịa thêm phạm vi, không bỏ sót.
+  </p>
+  <div class="footer">
+    <span>Waiting List Feature — Development Package</span>
+    <span>2 / 6</span>
+  </div>
+</section>
+
+<section id="implementation">
+  <p class="kicker">2 · Implementation Summary</p>
+  <h2 style="font-size:50px; max-width:1550px;">6 file mới cốt lõi, 12 file hệ thống cũ được mở rộng — không file nào bị thay thế</h2>
+  <div class="stat-row" style="margin-top:56px;">
+    <div><div class="stat-num">4</div><div class="stat-label">bảng DB mới (entries, offers, outbox, audit log)</div></div>
+    <div><div class="stat-num">8</div><div class="stat-label">endpoint API mới dưới /api/waitlist</div></div>
+    <div><div class="stat-num">0</div><div class="stat-label">runtime dependency mới — chỉ dùng express/pg đã có</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:56px;">
+    <div class="card">
+      <span class="tag info">Mới — 6 file</span>
+      <ul class="list-plain" style="margin-top:20px;">
+        <li>waitlistRepository.js — SQL tham số hóa</li>
+        <li>waitlistService.js — Offer Engine + nghiệp vụ</li>
+        <li>waitlist.routes.js — 8 endpoint REST</li>
+        <li>views/waitlist.js — UI Patient + Staff</li>
+        <li>waitlist.test.js — 19 test tích hợp</li>
+        <li>spec/waitlist-feature.md — Specification Package</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag pending">Mở rộng — 12 file</span>
+      <ul class="list-plain" style="margin-top:20px;">
+        <li>migrate.js, seed.js</li>
+        <li>appointmentRepository.js, slotRepository.js</li>
+        <li>appointmentService.js, slotService.js</li>
+        <li>appointments.routes.js, doctors.routes.js</li>
+        <li>server.js</li>
+        <li>index.html, main.js, state.js</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Waiting List Feature — Development Package</span>
+    <span>3 / 6</span>
+  </div>
+</section>
+
+<section id="verification">
+  <p class="kicker">3 · Verification</p>
+  <h2 style="font-size:50px; max-width:1550px;">4 lỗi thật tìm được qua tự-review — 100% đã sửa; 33/33 test pass, lint sạch</h2>
+  <div class="grid-2" style="margin-top:56px;">
+    <div class="card" style="display:flex; flex-direction:column; gap:20px;">
+      <h3 style="font-size:28px;">Unit / Integration Tests</h3>
+      <div class="stat-row" style="gap:48px;">
+        <div><div class="stat-num" style="font-size:72px;">33/33</div><div class="stat-label">test case pass (14 cũ + 19 mới)</div></div>
+        <div><div class="stat-num" style="font-size:72px;">8/8</div><div class="stat-label">AC có test tương ứng, đều xanh</div></div>
+      </div>
+      <span class="tag done" style="align-self:flex-start;">✓ npm test pass · npm run lint sạch</span>
+      <p style="font-size:19px; color:var(--muted); line-height:1.4;">Đã chạy thật trên máy có Node.js + PostgreSQL — không hồi quy trên 14 test hiện có, toàn bộ 19 test mới đều xanh.</p>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+      <h3 style="font-size:28px;">Code Review — 4 lỗi thật, đã sửa</h3>
+      <ul class="list-plain" style="gap:12px;">
+        <li style="font-size:19px;">Service tự gọi sang domain waitlist — vi phạm ranh giới kiến trúc đã quyết (Option C)</li>
+        <li style="font-size:19px;">Đọc slot không khóa dòng trước khi quyết định — vi phạm Constraint C-2</li>
+        <li style="font-size:19px;">Thứ tự khóa dòng entry/offer không nhất quán — nguy cơ deadlock</li>
+        <li style="font-size:19px;">Thiếu validate <code>doctorId</code> khớp <code>specializationId</code> khi ghi danh</li>
+      </ul>
+      <span class="tag done" style="align-self:flex-start;">✓ 4/4 đã sửa, có test xác nhận</span>
+    </div>
+  </div>
+  <p style="font-size:21px; color:var(--muted); margin-top:40px;">+ 5 TECH DEBT đã ghi nhận có lý do rõ ràng (không chặn release) — xem <code>5-development-handoff.md</code>.</p>
+  <div class="footer">
+    <span>Waiting List Feature — Development Package</span>
+    <span>4 / 6</span>
+  </div>
+</section>
+
+<section id="collaboration">
+  <p class="kicker">4 · Human–AI Collaboration</p>
+  <h2 style="font-size:50px; max-width:1550px;">AI tự triển khai và tự-review; Human quyết định chiến lược và quyết định cuối</h2>
+  <div class="grid-2" style="margin-top:56px;">
+    <div class="card" style="display:flex; flex-direction:column; gap:16px;">
+      <h3 style="font-size:26px; color:var(--good);">AI làm tốt</h3>
+      <ul class="list-plain">
+        <li style="font-size:21px;">Triển khai liên tục spec → code → test → docs, đúng quy ước codebase hiện có</li>
+        <li style="font-size:21px;">Tự phát hiện &amp; sửa 4 lỗi thật qua 2 vòng tự-review, không cần ai chỉ ra</li>
+        <li style="font-size:21px;">Tự đưa quyết định có lý do khi gặp Open Question chưa ai trả lời (OQ-ARCH-01)</li>
+      </ul>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; gap:16px;">
+      <h3 style="font-size:26px; color:var(--warn);">Human phải quyết định / điều chỉnh</h3>
+      <ul class="list-plain">
+        <li style="font-size:21px;">Chọn chiến lược khi môi trường thiếu Node/Docker/PostgreSQL: viết đủ code + docs, chấp nhận chưa chạy được</li>
+        <li style="font-size:21px;">Cần xác nhận lại quyết định OQ-ARCH-01 — AI tự quyết, chưa chính thức</li>
+        <li style="font-size:21px;">Đã tự chạy <code>npm test</code> / <code>npm run lint</code> trên máy thật và xác nhận 33/33 pass — AI không tự xác nhận kết quả được, phải có Human chạy thật</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Waiting List Feature — Development Package</span>
+    <span>5 / 6</span>
+  </div>
+</section>
+
+<section id="qualitygate">
+  <p class="kicker">5 · Quality Gate Decision</p>
+  <h2 style="font-size:50px; max-width:1550px;">GO — 9/9 gate đạt, sẵn sàng chuyển sang QA</h2>
+  <div class="grid-3" style="margin-top:56px;">
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label">Business Rule có nguồn (BR-01→08)</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label">8/8 AC có test tương ứng</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label">Không phá 16 endpoint cũ</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label">Không thêm dependency mới</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label">Khóa dòng đúng cho mọi state transition</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label">Review ≥ 3 phát hiện thật, phân loại rõ</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label"><code>npm test</code> chạy xanh — 33/33</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label"><code>npm run lint</code> sạch</span></div>
+    <div class="gate-pill ok"><span class="mark">✓</span><span class="label">Đã chạy thật trên máy có Node + PostgreSQL</span></div>
+  </div>
+  <p style="font-size:23px; color:var(--muted); margin-top:48px; max-width:1600px; line-height:1.5;">
+    6/9 gate đạt bằng review tĩnh (2 vòng tự-review); 3 gate còn lại (test, lint, chạy trên máy thật) đã được xác nhận trên máy có Node + PostgreSQL — không hồi quy trên 14 test hệ thống cũ. Đủ điều kiện chuyển sang Activity 2 — QA.
+  </p>
+  <div class="footer">
+    <span>Waiting List Feature — Development Package</span>
+    <span>6 / 6</span>
+  </div>
+</section>
+
+</body>
+</html>

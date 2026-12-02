@@ -22,8 +22,21 @@ function slotSelect(where = "") {
   `;
 }
 
+/**
+ * BR-07 / Log Q21 — slot đang giữ riêng cho một waitlist offer "dang_cho" vẫn có
+ * slots.status = 'available' (không đổi), nên phải loại riêng ở đây để không hiện
+ * công khai cho Patient trong lúc đang được giữ cho ứng viên hàng chờ (AC-05/AC-06).
+ */
+const NOT_HELD_FOR_WAITLIST_OFFER = `
+  and not exists (
+    select 1 from waitlist_offers wo where wo.slot_id = s.id and wo.status = 'dang_cho'
+  )
+`;
+
 async function listAvailable() {
-  return query(slotSelect("where s.status = 'available' and s.date >= current_date"));
+  return query(
+    slotSelect(`where s.status = 'available' and s.date >= current_date ${NOT_HELD_FOR_WAITLIST_OFFER}`),
+  );
 }
 
 async function listAllUpcoming({ date } = {}) {
@@ -43,6 +56,7 @@ async function listAvailableByDoctor(doctorId, date) {
     params.push(date);
     where += ` and s.date = $${params.length}`;
   }
+  where += NOT_HELD_FOR_WAITLIST_OFFER;
   return query(slotSelect(where), params);
 }
 
@@ -87,6 +101,35 @@ async function updateSlot({ id, startTime, endTime, status }) {
   return rows[0] ? findDetailedById(rows[0].id) : null;
 }
 
+/**
+ * Bản dùng trong giao dịch (HT-GAP-10 fix) — slotService.updateSlot khóa dòng slot
+ * (findForUpdate) rồi ghi trên CÙNG client, để kiểm tra + ghi nằm trong một giao dịch.
+ */
+async function updateSlotWithClient(client, { id, startTime, endTime, status }) {
+  await client.query(
+    `update slots
+     set
+       start_time = coalesce($2, start_time),
+       end_time = coalesce($3, end_time),
+       status = coalesce($4, status)
+     where id = $1`,
+    [id, startTime || null, endTime || null, status || null],
+  );
+}
+
+/** Thông tin cốt lõi để Offer Engine xếp hạng ứng viên (chuyên khoa, bác sĩ, ngày/giờ). */
+async function findCoreById(client, slotId) {
+  const result = await client.query(
+    `select s.id, s.doctor_id as "doctorId", d.specialization_id as "specializationId",
+            s.date, s.start_time as "startTime", s.end_time as "endTime", s.status
+     from slots s
+     join doctors d on d.id = s.doctor_id
+     where s.id = $1`,
+    [slotId],
+  );
+  return result.rows[0] || null;
+}
+
 module.exports = {
   slotSelect,
   listAvailable,
@@ -97,4 +140,6 @@ module.exports = {
   findForUpdate,
   updateStatus,
   updateSlot,
+  updateSlotWithClient,
+  findCoreById,
 };

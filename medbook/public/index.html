@@ -198,6 +198,28 @@
             </header>
             <div id="myAppointments" class="rail-wrap"></div>
           </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Danh sách chờ của tôi</h2>
+                <p>Không có slot phù hợp? Đăng ký chờ — hệ thống tự đề xuất khi có khung giờ trống.</p>
+              </div>
+              <button id="refreshWaitlist" class="btn btn--quiet" type="button">Tải lại</button>
+            </header>
+            <form id="waitlistForm" class="newslot">
+              <label class="field">
+                <span class="field-label">Chuyên khoa</span>
+                <select id="waitlistSpecialization" aria-label="Chuyên khoa"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Bác sĩ cụ thể (không bắt buộc)</span>
+                <select id="waitlistDoctor" aria-label="Bác sĩ cụ thể"></select>
+              </label>
+              <button type="submit" class="btn btn--primary btn--block">Vào danh sách chờ</button>
+            </form>
+            <div id="waitlistEntries" class="rail-wrap"></div>
+          </section>
         </section>
 
         <!-- ───────────  NHÂN VIÊN  ─────────── -->
@@ -206,6 +228,7 @@
             <div><dt>Lịch trong ngày</dt><dd id="staffAppointmentMetric">0</dd></div>
             <div><dt>Khung giờ trống</dt><dd id="availableSlotMetric">0</dd></div>
             <div><dt>Bác sĩ</dt><dd id="staffDoctorMetric">0</dd></div>
+            <div><dt>Đang chờ danh sách</dt><dd id="waitlistMetric">0</dd></div>
           </dl>
 
           <div class="cols">
@@ -257,6 +280,36 @@
               <div id="manageSlots" class="rail-wrap"></div>
             </section>
           </div>
+
+          <section class="panel panel--rail">
+            <header class="panel-head">
+              <div>
+                <h2>Danh sách chờ</h2>
+                <p>Thêm bệnh nhân, đổi mức ưu tiên, theo dõi mục đang chờ xử lý.</p>
+              </div>
+              <button id="refreshStaffWaitlist" class="btn btn--quiet" type="button">Tải lại</button>
+            </header>
+            <form id="staffWaitlistForm" class="newslot">
+              <label class="field">
+                <span class="field-label">Bệnh nhân</span>
+                <select id="waitlistPatient" aria-label="Bệnh nhân"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Chuyên khoa</span>
+                <select id="staffWaitlistSpecialization" aria-label="Chuyên khoa"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Mức ưu tiên</span>
+                <select id="staffWaitlistPriority" aria-label="Mức ưu tiên">
+                  <option value="thuong">Thường</option>
+                  <option value="uu_tien">Ưu tiên</option>
+                  <option value="khan_cap">Khẩn cấp</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn--primary btn--block">Thêm vào danh sách chờ</button>
+            </form>
+            <div id="staffWaitlistEntries" class="rail-wrap"></div>
+          </section>
         </section>
       </main>
     </div>

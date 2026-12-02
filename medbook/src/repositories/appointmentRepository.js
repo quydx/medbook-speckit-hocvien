@@ -79,6 +79,19 @@ async function countActiveBySlot(slotId) {
   return rows[0].count;
 }
 
+/**
+ * Bản dùng trong giao dịch (HT-GAP-10 fix) — slotService.updateSlot khóa dòng slot trước,
+ * rồi gọi hàm này trên CÙNG client để kiểm tra lịch hoạt động trong một giao dịch duy nhất.
+ */
+async function countActiveBySlotForUpdate(client, slotId) {
+  const result = await client.query(
+    `select count(*)::int as count from appointments
+     where slot_id = $1 and status in ('booked', 'confirmed')`,
+    [slotId],
+  );
+  return result.rows[0].count;
+}
+
 async function confirmBooked(id) {
   const rows = await query(
     "update appointments set status = 'confirmed' where id = $1 and status = 'booked' returning id",
@@ -96,5 +109,6 @@ module.exports = {
   findForUpdate,
   updateStatus,
   countActiveBySlot,
+  countActiveBySlotForUpdate,
   confirmBooked,
 };

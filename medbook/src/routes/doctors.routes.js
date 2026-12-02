@@ -2,6 +2,7 @@ const express = require("express");
 const doctorRepository = require("../repositories/doctorRepository");
 const slotRepository = require("../repositories/slotRepository");
 const slotService = require("../services/slotService");
+const waitlistService = require("../services/waitlistService");
 const { demoAuth } = require("../middleware/demoAuth");
 const { requireRole } = require("../middleware/requireRole");
 const { toInt } = require("../utils/validate");
@@ -65,7 +66,11 @@ router.post("/slots", demoAuth, requireRole("staff"), async (req, res, next) => 
 
 router.put("/slots/:id", demoAuth, requireRole("staff"), async (req, res, next) => {
   try {
-    res.json({ data: await slotService.updateSlot({ id: req.params.id, ...req.body }) });
+    const slot = await slotService.updateSlot({ id: req.params.id, ...req.body });
+    // Architecture Decision Option C — route gọi Offer Engine sau commit, giống luồng
+    // hủy lịch (xem appointments.routes.js); vô hại khi PUT không mở lại slot nào.
+    await waitlistService.processSlotFreedEvents();
+    res.json({ data: slot });
   } catch (error) {
     next(error);
   }

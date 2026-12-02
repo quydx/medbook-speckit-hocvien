@@ -20,6 +20,16 @@ import {
   renderSlotDoctorOptions,
   loadStaffAppointments,
 } from "./views/staff.js";
+import {
+  addPatientToWaitlist,
+  loadMyWaitlist,
+  loadStaffWaitlist,
+  registerWaitlistEntry,
+  renderStaffWaitlistSpecializationOptions,
+  renderWaitlistDoctorOptions,
+  renderWaitlistPatientOptions,
+  renderWaitlistSpecializationOptions,
+} from "./views/waitlist.js";
 
 /* ─────────────────────────────  Giao diện sáng / tối  ───────────────────────────── */
 
@@ -88,9 +98,9 @@ function renderUserShell() {
 async function loadAll() {
   el("apiStatus").textContent = "Đang đồng bộ";
   if (state.user.role === "patient") {
-    await Promise.all([loadDoctors(), loadMyAppointments()]);
+    await Promise.all([loadDoctors(), loadMyAppointments(), loadMyWaitlist()]);
   } else {
-    await Promise.all([loadStaffAppointments(), loadManageSlots()]);
+    await Promise.all([loadStaffAppointments(), loadManageSlots(), loadStaffWaitlist()]);
   }
   el("apiStatus").textContent = "Đã kết nối";
 }
@@ -103,6 +113,10 @@ async function loadAfterLogin() {
   await loadSpecializations();
   await loadDoctors();
   renderSlotDoctorOptions();
+  renderWaitlistSpecializationOptions();
+  renderWaitlistDoctorOptions();
+  renderStaffWaitlistSpecializationOptions();
+  renderWaitlistPatientOptions();
   await loadAll();
 }
 
@@ -131,10 +145,17 @@ function bindEvents() {
   el("slotDate").addEventListener("change", guard(() => loadSlots()));
   el("refreshMyAppointments").addEventListener("click", guard(loadMyAppointments));
 
+  el("waitlistSpecialization").addEventListener("change", renderWaitlistDoctorOptions);
+  el("waitlistForm").addEventListener("submit", guard(registerWaitlistEntry));
+  el("refreshWaitlist").addEventListener("click", guard(loadMyWaitlist));
+
   el("staffDate").addEventListener("change", guard(loadAll));
   el("loadStaffAppointments").addEventListener("click", guard(loadStaffAppointments));
   el("refreshManageSlots").addEventListener("click", guard(loadManageSlots));
   el("slotForm").addEventListener("submit", guard(createSlot));
+
+  el("staffWaitlistForm").addEventListener("submit", guard(addPatientToWaitlist));
+  el("refreshStaffWaitlist").addEventListener("click", guard(loadStaffWaitlist));
 
   window.addEventListener("medbook:reload", guard(loadAll));
 }

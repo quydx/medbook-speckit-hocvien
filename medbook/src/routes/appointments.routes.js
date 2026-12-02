@@ -1,5 +1,6 @@
 const express = require("express");
 const appointmentService = require("../services/appointmentService");
+const waitlistService = require("../services/waitlistService");
 const { demoAuth } = require("../middleware/demoAuth");
 const { requireRole } = require("../middleware/requireRole");
 
@@ -44,12 +45,15 @@ router.post("/appointments/:id/confirm", demoAuth, requireRole("staff"), async (
 
 router.post("/appointments/:id/cancel", demoAuth, async (req, res, next) => {
   try {
-    res.json({
-      data: await appointmentService.cancelAppointment({
-        appointmentId: req.params.id,
-        user: req.user,
-      }),
+    const appointment = await appointmentService.cancelAppointment({
+      appointmentId: req.params.id,
+      user: req.user,
     });
+    // Architecture Decision Option C — route gọi Offer Engine sau commit của service,
+    // NGOÀI giao dịch của cancelAppointment (US-07/US-08; appointmentService không
+    // biết gì về domain waitlist, chỉ ghi outbox).
+    await waitlistService.processSlotFreedEvents();
+    res.json({ data: appointment });
   } catch (error) {
     next(error);
   }

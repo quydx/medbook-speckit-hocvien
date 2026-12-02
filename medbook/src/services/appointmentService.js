@@ -1,6 +1,7 @@
 const { getClient } = require("../db/pool");
 const appointmentRepository = require("../repositories/appointmentRepository");
 const slotRepository = require("../repositories/slotRepository");
+const waitlistRepository = require("../repositories/waitlistRepository");
 const { toInt, required } = require("../utils/validate");
 const { httpError } = require("../errors");
 
@@ -15,6 +16,11 @@ async function bookAppointment({ slotId, patientId, type }) {
     const slot = await slotRepository.findForUpdate(client, normalizedSlotId);
     if (!slot) throw httpError(404, "Không tìm thấy khung giờ");
     if (slot.status !== "available") throw httpError(409, "Khung giờ đã được đặt");
+
+    // BR-07 — slot đang được giữ riêng cho một waitlist offer "dang_cho" không đặt được
+    // qua luồng thông thường (status vẫn "available" nên phải kiểm tra riêng ở đây).
+    const activeOffer = await waitlistRepository.findActiveOfferBySlot(client, normalizedSlotId);
+    if (activeOffer) throw httpError(409, "Khung giờ đã được đặt");
 
     await slotRepository.updateStatus(client, normalizedSlotId, "booked");
     const appointment = await appointmentRepository.create(client, {
@@ -68,6 +74,11 @@ async function cancelAppointment({ appointmentId, user }) {
 
     await appointmentRepository.updateStatus(client, id, "cancelled");
     await slotRepository.updateStatus(client, appointment.slot_id, "available");
+    // BR-01 / Architecture Decision Option C — ghi 1 dòng outbox domain-agnostic trong
+    // CÙNG giao dịch; appointmentService không gọi thẳng sang waitlistService (route
+    // handler sẽ gọi waitlistService.processSlotFreedEvents() sau khi commit — xem
+    // routes/appointments.routes.js).
+    await waitlistRepository.insertSlotEvent(client, appointment.slot_id);
     await client.query("commit");
   } catch (error) {
     await client.query("rollback");
