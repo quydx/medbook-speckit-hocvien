@@ -341,6 +341,96 @@ section.dark .meta {
   animation-delay: calc(var(--i, 0) * 110ms);
 }
 
+/* ───── Slide: task ───── */
+
+.task-row {
+  display: flex;
+  gap: 40px;
+}
+
+.tasks {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  width: 980px;
+}
+
+.t {
+  background: #FFFFFF;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.t .tid {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.t .tname {
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.t.sel {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.t.sel .tid {
+  color: #CDEFEA;
+}
+
+.t.sel .tname {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.task-row .card {
+  flex: 1;
+}
+
+.row > .stat {
+  flex: 1;
+}
+
+/* ───── Slide: gate ───── */
+
+.verdict {
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.gate-row {
+  display: flex;
+  gap: 40px;
+}
+
+.gate-row table {
+  width: 1000px;
+}
+
+.gate-row .card {
+  flex: 1;
+}
+
+section.dark h2 {
+  color: var(--light);
+}
+
+section.dark .appx {
+  font-size: 28px;
+  color: var(--on-dark-2);
+}
+
 
 /* ───── Trình chiếu trong trình duyệt ───── */
 html, body { margin: 0; height: 100%; background: #0B1222; overflow: hidden; }
@@ -376,6 +466,289 @@ th { font-weight: 600; color: var(--dark); background: var(--light-2); }
 <div class="spacer"></div>
 <p class="meta">Node 20 · Express 4 · PostgreSQL 16 · kiến trúc Outbox + worker trong tiến trình</p>
 <aside>Phần trình bày đi theo đường đi của dữ liệu: slot trống, chọn người, gửi đề xuất, bệnh nhân chấp nhận. Ở mỗi bước nêu input, code xử lý gì, và output.</aside>
+</section>
+<section id="req" data-transition="fade">
+<p class="eyebrow">YÊU CẦU · REQUIREMENT</p>
+<h2>Slot trống phải tự đến đúng bệnh nhân đang chờ</h2>
+<div class="row">
+<div class="card warn in" style="--i:0">
+<p class="tag">HIỆN TẠI</p>
+<h3>Thủ công, dễ bỏ trống</h3>
+<ul>
+<li>Bệnh nhân hủy lịch thì slot trống, không ai được báo</li>
+<li>Danh sách chờ nằm ngoài hệ thống</li>
+<li>Nhân viên gọi điện từng người</li>
+</ul>
+</div>
+<div class="card accent in" style="--i:1">
+<p class="tag">YÊU CẦU MỚI</p>
+<h3>Tự động lấp slot từ danh sách chờ</h3>
+<ul>
+<li>Slot trống ⇒ tự chọn bệnh nhân phù hợp nhất</li>
+<li>Tiêu chí: ưu tiên y tế, thời gian chờ, chuyên khoa / bác sĩ</li>
+<li>Gửi đề xuất, phản hồi trong 15 phút</li>
+<li>Từ chối hoặc không trả lời ⇒ người kế tiếp</li>
+<li>Không xung đột lịch; thông báo trong ứng dụng</li>
+</ul>
+</div>
+</div>
+<p class="note in" style="--i:2">Actor: Bệnh nhân, Nhân viên · Ngoài phạm vi: đổi lịch hẹn đang có, SMS/email, vai trò Bác sĩ và Admin</p>
+<aside>Nguồn: context/yeu-cau-chuc-nang-moi.md và BusinessProblem.md của Buổi 2. Con số 15 phút và cách hiểu "phù hợp" là quyết định đã chốt trong Clarification Log.</aside>
+</section>
+<section id="usecase" data-transition="fade">
+<p class="eyebrow">USE CASE · TASK T6</p>
+<h2>UC-T6: Bệnh nhân chấp nhận đề xuất khung giờ</h2>
+<table class="grid-table in" style="--i:0; font-size:26px">
+<tr><th style="width:22%">Mục</th><th style="width:78%">Nội dung</th></tr>
+<tr><td>User story</td><td>US-07: là bệnh nhân nhận được đề xuất, tôi muốn chấp nhận để có lịch khám sớm hơn mà không cần gọi điện</td></tr>
+<tr><td>Actor</td><td>Bệnh nhân trong danh sách chờ</td></tr>
+<tr><td>Tiền điều kiện</td><td>Có đề xuất đang chờ, còn hạn, dành cho chính bệnh nhân</td></tr>
+<tr><td>Luồng chính</td><td>Mở thẻ đề xuất → chọn hình thức khám → bấm Chấp nhận → hệ thống tạo lịch và trả về lịch hẹn</td></tr>
+<tr><td>Ngoại lệ</td><td>Đã hết hạn · đã phản hồi trước đó · slot đã bị người khác đặt · đã có lịch trùng giờ · không phải đề xuất của mình</td></tr>
+<tr><td>Hậu điều kiện</td><td>Lịch chờ xác nhận · slot đã đặt · rời danh sách chờ · các đề xuất khác của bệnh nhân bị hủy</td></tr>
+</table>
+<aside>Nhóm chọn use case này vì đây là lúc slot thực sự được lấp, có nhiều luật nhất trên một luồng, và chạm rủi ro lớn nhất là hai người tranh một slot.</aside>
+</section>
+<section id="ac" data-transition="fade">
+<p class="eyebrow">ACCEPTANCE CRITERIA · US-07</p>
+<h2>Thế nào là chấp nhận đề xuất "đúng"</h2>
+<table class="grid-table in" style="--i:0; font-size:24px">
+<tr><th style="width:14%">AC</th><th style="width:46%">Given / When</th><th style="width:40%">Then</th></tr>
+<tr><td>07.1</td><td>Đề xuất còn hạn, slot trống; bệnh nhân bấm Chấp nhận</td><td>201; lịch chờ xác nhận; slot đã đặt; rời danh sách chờ</td></tr>
+<tr><td>07.3</td><td>Chọn in_person hoặc online (bắt buộc)</td><td>Lịch đúng hình thức; thiếu hoặc sai → 400</td></tr>
+<tr><td>07.4–07.6</td><td>Người khác, nhân viên, hoặc đề xuất không tồn tại</td><td>403 / 403 / 404, không đổi dữ liệu</td></tr>
+<tr><td>07.7</td><td>Chấp nhận sau 15 phút, kể cả khi worker chưa chạy</td><td>409 "Đề xuất đã hết hạn"</td></tr>
+<tr><td>07.8</td><td>Đề xuất đã từ chối hoặc đã nhận</td><td>409 "Đề xuất không còn hiệu lực"</td></tr>
+<tr><td>07.9–07.10</td><td>Hai request chấp nhận gần như cùng lúc</td><td>Đúng một lịch, không lỗi 500</td></tr>
+<tr><td>07.11</td><td>Slot đã bị người khác đặt trước</td><td>409 "Khung giờ đã được đặt"; vẫn ở danh sách chờ</td></tr>
+<tr><td>07.12</td><td>Bệnh nhân đã tự đặt lịch trùng giờ</td><td>409 "Bạn đã có lịch hẹn trùng giờ"</td></tr>
+</table>
+<aside>Đây là 12 tiêu chí của US-07 viết gọn theo Given–When–Then, gộp các tiêu chí cùng kiểu. AC-07.2 là staff xác nhận lịch sinh từ đề xuất như lịch thường. Mỗi tiêu chí đều có test trỏ về.</aside>
+</section>
+<section id="rules" data-transition="fade">
+<p class="eyebrow">BUSINESS RULES</p>
+<h2>Luật code phải tuân theo</h2>
+<table class="grid-table in" style="--i:0; font-size:24px">
+<tr><th style="width:13%">BR</th><th style="width:69%">Luật</th><th style="width:18%">Bước</th></tr>
+<tr><td>BR-01</td><td>Kích hoạt khi hủy lịch hoặc nhân viên mở lại slot; slot mới tạo không kích hoạt</td><td>1</td></tr>
+<tr><td>BR-02, 03</td><td>Đúng chuyên khoa (và bác sĩ nếu chỉ định); loại người có lịch trùng giờ hoặc đã từ chối slot này</td><td>2 · 4</td></tr>
+<tr><td>BR-04</td><td>Khẩn cấp trước cao, cao trước thường; cùng mức thì ai vào danh sách trước</td><td>2</td></tr>
+<tr><td>BR-06, 07</td><td>Đề xuất hết hạn sau 15 phút; mỗi slot tối đa một đề xuất đang chờ</td><td>3</td></tr>
+<tr><td>BR-08</td><td>Từ chối hoặc hết hạn ⇒ mời người kế tiếp; người đó vẫn ở danh sách chờ</td><td>4</td></tr>
+<tr><td><b>BR-09, 10</b></td><td><b>Chỉ chấp nhận khi đúng chủ, còn chờ, còn hạn, slot còn trống ⇒ tạo lịch</b></td><td><b>4 · T6</b></td></tr>
+<tr><td>BR-12</td><td>Slot bắt đầu trong dưới 30 phút thì không mời</td><td>2</td></tr>
+<tr><td>BR-14, 15</td><td>Chỉ phản hồi đề xuất của mình; 16 API cũ giữ nguyên</td><td>Tất cả</td></tr>
+</table>
+<aside>Cột Bước khớp với luồng nghiệp vụ 5 bước. Các dòng in đậm là luật mà task T6 trực tiếp hiện thực.</aside>
+</section>
+<section id="task" data-transition="fade">
+<p class="eyebrow">1 · TASK THỰC HIỆN</p>
+<h2>5 user story MVP chia thành 9 task — nhóm chọn T6</h2>
+<div class="task-row">
+<div class="tasks">
+<div class="t in" style="--i:0"><p class="tid">T1 · nền</p><p class="tname">Bảng dữ liệu mới</p></div>
+<div class="t in" style="--i:1"><p class="tid">T2 · nền</p><p class="tname">Repository</p></div>
+<div class="t in" style="--i:2"><p class="tid">T3 · US-04</p><p class="tname">Luật chọn ứng viên</p></div>
+<div class="t in" style="--i:3"><p class="tid">T4 · US-04</p><p class="tname">Offer Engine + worker</p></div>
+<div class="t in" style="--i:4"><p class="tid">T5 · US-04</p><p class="tname">Điểm kích hoạt</p></div>
+<div class="t sel in" style="--i:5"><p class="tid">T6 · US-07 · ĐÃ CHỌN</p><p class="tname">Chấp nhận đề xuất</p></div>
+<div class="t in" style="--i:6"><p class="tid">T7 · US-06, 08</p><p class="tname">Xem / từ chối đề xuất</p></div>
+<div class="t in" style="--i:7"><p class="tid">T8 · US-01, 02, 03, 05</p><p class="tname">Quản lý danh sách chờ</p></div>
+<div class="t in" style="--i:8"><p class="tid">T9 · tất cả</p><p class="tname">Test theo AC</p></div>
+</div>
+<div class="card accent in" style="--i:9">
+<h3>Vì sao chọn T6</h3>
+<ul class="small">
+<li>Lúc slot thực sự được lấp</li>
+<li>Nhiều luật nhất trên một luồng: BR-09, 10, 14, 17</li>
+<li>Chạm rủi ro lớn nhất: hai người tranh một slot</li>
+<li>Vừa một buổi, test độc lập qua API</li>
+</ul>
+</div>
+</div>
+<p class="note in" style="--i:10">T1–T5 và T7–T9 cũng được hiện thực để T6 chạy được từ đầu đến cuối.</p>
+<aside>Backlog MVP gồm US-01, 04, 06, 07, 08. Nhóm chia theo kiến trúc Outbox + worker thành 9 task, chọn T6 để đi trọn pipeline: context, coding, unit test, review, quality gate.</aside>
+</section>
+<section id="change" data-transition="fade">
+<p class="eyebrow">2 · IMPLEMENTATION SUMMARY · KIẾN TRÚC CẦN SỬA ĐỔI</p>
+<h2>Thêm gì, sửa gì, giữ nguyên gì</h2>
+<div class="row">
+<div class="card accent in" style="--i:0">
+<p class="tag">THÊM MỚI</p>
+<ul class="small">
+<li>3 bảng: waitlist_entries, slot_offers, slot_events</li>
+<li>7 API danh sách chờ và đề xuất</li>
+<li>offerEngine + offerWorker chạy nền</li>
+<li>waitlistRules: luật dạng hàm thuần</li>
+<li>Thẻ đề xuất, form danh sách chờ</li>
+</ul>
+</div>
+<div class="card warn in" style="--i:1">
+<p class="tag">SỬA</p>
+<ul class="small">
+<li>cancelAppointment: ghi thêm sự kiện</li>
+<li>updateSlot: thêm giao dịch, khóa dòng, sự kiện</li>
+<li>server.js: gắn route, bật worker</li>
+<li>errors.js: lỗi CSDL sang tiếng Việt</li>
+</ul>
+</div>
+<div class="card in" style="--i:2">
+<p class="tag">GIỮ NGUYÊN</p>
+<ul class="small">
+<li>16 API cũ và 14 test cũ</li>
+<li>Bảng slots, appointments</li>
+<li>slotRepository, appointmentRepository</li>
+<li>Chỉ mục một lịch hoạt động mỗi slot</li>
+</ul>
+</div>
+</div>
+<div class="card in" style="--i:3">
+<p class="tag">VÌ SAO CHỌN OUTBOX + WORKER (OPTION C)</p>
+<p class="small">Sự kiện ghi cùng giao dịch nên không mất · service không gọi service · không thêm thư viện · hết hạn vẫn xử lý đúng sau khi khởi động lại</p>
+</div>
+<aside>Hai phương án còn lại: A xử lý đồng bộ trong request thì không xử lý được hết hạn khi không ai truy cập; B gọi engine sau commit thì vi phạm nguyên tắc service không gọi service và mất kích hoạt nếu server dừng giữa chừng.</aside>
+</section>
+<section id="flow" data-transition="fade">
+<p class="eyebrow">2 · IMPLEMENTATION SUMMARY · LUỒNG TASK T6</p>
+<h2>Input, xử lý trong một giao dịch, output</h2>
+<div class="flow">
+<div class="card in" style="--i:0">
+<p class="tag">INPUT</p>
+<h3>Yêu cầu chấp nhận</h3>
+<ul>
+<li>POST /api/offers/:id/accept</li>
+<li>Bệnh nhân đang đăng nhập</li>
+<li>type: in_person hoặc online</li>
+</ul>
+</div>
+<div class="arrow-col in" style="--i:1"><x-shape kind="arrow-right"></x-shape></div>
+<div class="card accent wide in" style="--i:2">
+<p class="tag">XỬ LÝ · offerService.acceptOffer</p>
+<div class="steps">
+<p class="step"><b>1.</b> Thiếu hoặc sai type → 400</p>
+<p class="step"><b>2.</b> Khóa slot, rồi khóa đề xuất</p>
+<p class="step"><b>3.</b> Không phải chủ đề xuất → 403</p>
+<p class="step"><b>4.</b> Hết hạn hoặc không còn chờ → 409</p>
+<p class="step"><b>5.</b> Slot đã bị người khác đặt → 409</p>
+<p class="step"><b>6.</b> Đã có lịch trùng giờ → 409</p>
+<p class="step"><b>7.</b> Ghi cùng lúc: lịch, slot, đề xuất, mục chờ</p>
+<p class="step"><b>8.</b> Vô hiệu đề xuất khác của cùng mục chờ</p>
+</div>
+</div>
+<div class="arrow-col in" style="--i:3"><x-shape kind="arrow-right"></x-shape></div>
+<div class="card in" style="--i:4">
+<p class="tag">OUTPUT</p>
+<h3>201 + lịch hẹn</h3>
+<ul>
+<li>Lịch: chờ xác nhận</li>
+<li>Slot: đã đặt</li>
+<li>Đề xuất: đã nhận</li>
+<li>Mục chờ: đã xếp lịch</li>
+</ul>
+</div>
+</div>
+<aside>Mọi kiểm tra chạy sau khi đã khóa slot và đề xuất, nên trạng thái đọc được không thể đổi giữa chừng. Bất kỳ bước nào lỗi thì cả giao dịch rollback, không để lại lịch hẹn dở dang.</aside>
+</section>
+<section id="accept" data-transition="fade">
+<p class="eyebrow">2 · IMPLEMENTATION SUMMARY · CODE TASK T6</p>
+<h2>Bên trong giao dịch chấp nhận</h2>
+<div class="split">
+<p class="code in" style="--i:0"><span class="c">// offerService.acceptOffer() — rút gọn</span><br><span class="k">const</span> slot&#160; = <span class="k">await</span> slotRepo.findForUpdate(client, slotId);<br><span class="k">const</span> offer = <span class="k">await</span> offerRepo.findForUpdate(client, offerId);<br>assertOwner(offer, user);&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">// 403</span><br>assertRespondable(offer);&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">// 409 hết hạn</span><br><span class="k">if</span> (slot.status !== <span class="s">"available"</span>)<br>&#160;&#160;<span class="k">throw</span> httpError(409, <span class="s">"Khung giờ đã được đặt"</span>);<br><span class="k">if</span> (<span class="k">await</span> appointmentRepo.hasOverlappingActive(<br>&#160;&#160;&#160;&#160;&#160;&#160;client, user.patientId, slotId))<br>&#160;&#160;<span class="k">throw</span> httpError(409, <span class="s">"Bạn đã có lịch hẹn trùng giờ"</span>);<br><span class="k">await</span> waitlistRepo.markScheduled(client, offer.entryId);<br><span class="k">await</span> slotRepo.updateStatus(client, slotId, <span class="s">"booked"</span>);<br><span class="k">const</span> appt = <span class="k">await</span> appointmentRepo.create(client, {…});<br><span class="k">await</span> offerRepo.markAccepted(client, offerId, appt.id);<br><span class="k">await</span> client.query(<span class="s">"commit"</span>);</p>
+<div class="notes card in" style="--i:1">
+<p class="tag">THỨ TỰ KHÓA</p>
+<p class="small">Slot, rồi đề xuất, rồi mục chờ — cùng một thứ tự ở mọi luồng để tránh deadlock.</p>
+<p class="tag">HẾT HẠN</p>
+<p class="small">So expires_at với now() của CSDL ngay trong giao dịch, không phụ thuộc worker đã chạy hay chưa.</p>
+<p class="tag">LỖI GIỮA CHỪNG</p>
+<p class="small">Rollback toàn bộ. Lỗi trùng chỉ mục đổi thành 409 tiếng Việt, không lộ SQL.</p>
+</div>
+</div>
+<aside>Code rút gọn từ src/services/offerService.js, dòng 46 đến 104. Không gọi lại bookAppointment của luồng cũ, vì service không được gọi service và vì hàm cũ đổi âm thầm giá trị type lạ; thay vào đó dùng lại repository và mẫu giao dịch của nó.</aside>
+</section>
+<section id="verify" data-transition="fade">
+<p class="eyebrow">3 · VERIFICATION</p>
+<h2>Test viết từ AC, review không có lỗi Critical</h2>
+<div class="row">
+<div class="stat in" style="--i:0"><p class="big">13</p><p class="lbl">unit test thuần cho luật nghiệp vụ, không cần CSDL</p></div>
+<div class="stat in" style="--i:1"><p class="big">29</p><p class="lbl">test qua API và PostgreSQL thật: 13 cho T6, 3 test đồng thời</p></div>
+<div class="stat in" style="--i:2"><p class="big">0 · 2 · 6</p><p class="lbl">issue Critical · Major · Minor từ code review</p></div>
+</div>
+<div class="row">
+<div class="card accent in" style="--i:3">
+<p class="tag">CR-01 · MAJOR · ĐÃ SỬA</p>
+<p class="small">Chấp nhận không kiểm lại lịch trùng giờ → thêm kiểm tra, trả 409. Có test AC-07.12.</p>
+</div>
+<div class="card in" style="--i:4">
+<p class="tag">CR-02 · MAJOR · TECH DEBT</p>
+<p class="small">Thứ tự khóa khác khi gỡ mục chờ → deadlock hiếm, trả 409, không hỏng dữ liệu.</p>
+</div>
+<div class="card accent in" style="--i:5">
+<p class="tag">CR-04, 06, 07 · ĐÃ SỬA</p>
+<p class="small">Kiểm kết quả cập nhật; test tranh chấp thật với worker; giao diện tải lại sau 409.</p>
+</div>
+</div>
+<p class="note in" style="--i:6">12/12 AC của US-07 có test. Test chưa chạy trên máy có Node và PostgreSQL — QA chạy đầu tiên khi nhận bàn giao.</p>
+<aside>Review tìm 8 issue có vị trí file và dòng. Nhóm chấp nhận và đã sửa 4 (CR-01, 04, 06, 07), để 2 làm TECH DEBT (CR-02, 08), từ chối 2 (CR-03, 05). Chi tiết trong review-report.md.</aside>
+</section>
+<section id="collab" data-transition="fade">
+<p class="eyebrow">4 · HUMAN–AI COLLABORATION</p>
+<h2>AI sinh nhanh và đúng khuôn, Human giữ các quyết định</h2>
+<div class="row">
+<div class="card accent in" style="--i:0">
+<p class="tag">AI LÀM TỐT</p>
+<ul class="small">
+<li>Sinh code đúng phân lớp, dùng lại mẫu giao dịch và chỉ mục có sẵn</li>
+<li>Tách luật thành hàm thuần, dễ test</li>
+<li>Phát hiện repo thiếu cấu hình ESLint và test song song dùng chung CSDL</li>
+<li>Review ra 8 issue có vị trí file:dòng; CR-01 là lỗ hổng nghiệp vụ thật</li>
+</ul>
+</div>
+<div class="card in" style="--i:1">
+<p class="tag">HUMAN QUYẾT ĐỊNH</p>
+<ul class="small">
+<li>Chọn T6, Option C, không giữ chỗ (Q-17), bắt buộc chọn hình thức khám (Q-09)</li>
+<li>Chốt Q-15: từ chối chấp nhận khi trùng giờ</li>
+<li>Reject CR-03: AI đề xuất trả 404, trái AC-07.4 (403)</li>
+<li>Accept 4 · TECH DEBT 2 · Reject 2 issue review</li>
+<li>PASS có ngoại lệ, khác đề xuất FAIL của AI</li>
+</ul>
+</div>
+</div>
+<aside>Ví dụ rõ nhất là CR-03: đề xuất của AI đúng về bảo mật nhưng trái AC đã duyệt, nên người phải quyết. Ngược lại CR-01 là chỗ AI tìm ra lỗ hổng mà AC ban đầu còn để ngỏ.</aside>
+</section>
+<section id="gate" data-transition="fade">
+<p class="eyebrow">5 · QUALITY GATE DECISION</p>
+<h2>PASS — sẵn sàng chuyển QA, kèm một ngoại lệ</h2>
+<div class="gate-row">
+<table class="grid-table in" style="--i:0">
+<tr><th style="width:58%">Tiêu chí</th><th style="width:42%">Kết quả</th></tr>
+<tr><td>Đúng phạm vi coding task</td><td>Đạt</td></tr>
+<tr><td>BR và AC đã hiện thực</td><td>Đạt: 12/12 AC</td></tr>
+<tr><td>Unit test đã chạy và đạt</td><td>Ngoại lệ: chưa chạy</td></tr>
+<tr><td>Code review hoàn thành</td><td>Đạt: 8/8 có quyết định</td></tr>
+<tr><td>Không còn issue Critical</td><td>Đạt</td></tr>
+<tr><td>Hạn chế, rủi ro đã ghi nhận</td><td>Đạt</td></tr>
+</table>
+<div class="card accent in" style="--i:1">
+<p class="tag">QUYẾT ĐỊNH CỦA NHÓM</p>
+<p class="verdict">PASS — Ready for QA</p>
+<p class="small">AI đề xuất FAIL vì chưa có bằng chứng chạy test. Nhóm quyết PASS: code, test và review đã đủ, chỉ thiếu môi trường chạy.</p>
+<h3>Điều kiện</h3>
+<ul class="small">
+<li>QA chạy npm test và lint đầu tiên</li>
+<li>Có test fail ⇒ trả về Development</li>
+</ul>
+</div>
+</div>
+<aside>5 trên 6 tiêu chí đạt. Tiêu chí còn lại thiếu bằng chứng chứ không phải có lỗi đã biết. Rủi ro được ghi nhận: không giữ chỗ (Q-17b), TECH DEBT CR-02 và CR-08, test chưa chạy.</aside>
+</section>
+<section id="appendix" class="dark" data-transition="fade">
+<p class="eyebrow">PHỤ LỤC</p>
+<div class="spacer"></div>
+<h2>Chi tiết code</h2>
+<p class="appx">Luồng nghiệp vụ · tổ chức code · dữ liệu · kích hoạt · Offer Engine · tranh chấp · test</p>
+<div class="spacer"></div>
+<aside>Các trang sau dùng khi được hỏi sâu về code.</aside>
 </section>
 <section id="overview" data-transition="fade">
 <p class="eyebrow">LUỒNG NGHIỆP VỤ</p>
@@ -472,63 +845,6 @@ th { font-weight: 600; color: var(--dark); background: var(--light-2); }
 </div>
 </div>
 <aside>Code trên được rút gọn từ src/services/offerEngine.js. ctx là bác sĩ, chuyên khoa và số phút tới giờ khám, đọc bằng findOfferContext theo APP_TIMEZONE. Repository chỉ trả dữ kiện; quyết định ai được mời nằm trong waitlistRules. Từ chối hoặc hết hạn ghi sự kiện offer_closed, và engine chạy lại đúng đoạn code này để mời người kế tiếp.</aside>
-</section>
-<section id="flow" data-transition="fade">
-<p class="eyebrow">BƯỚC 4 · TASK T6 · CHẤP NHẬN ĐỀ XUẤT</p>
-<h2>Input, xử lý trong một giao dịch, output</h2>
-<div class="flow">
-<div class="card in" style="--i:0">
-<p class="tag">INPUT</p>
-<h3>Yêu cầu chấp nhận</h3>
-<ul>
-<li>POST /api/offers/:id/accept</li>
-<li>Bệnh nhân đang đăng nhập</li>
-<li>type: in_person hoặc online</li>
-</ul>
-</div>
-<div class="arrow-col in" style="--i:1"><x-shape kind="arrow-right"></x-shape></div>
-<div class="card accent wide in" style="--i:2">
-<p class="tag">XỬ LÝ · offerService.acceptOffer</p>
-<div class="steps">
-<p class="step"><b>1.</b> Thiếu hoặc sai type → 400</p>
-<p class="step"><b>2.</b> Khóa slot, rồi khóa đề xuất</p>
-<p class="step"><b>3.</b> Không phải chủ đề xuất → 403</p>
-<p class="step"><b>4.</b> Hết hạn hoặc không còn chờ → 409</p>
-<p class="step"><b>5.</b> Slot đã bị người khác đặt → 409</p>
-<p class="step"><b>6.</b> Đã có lịch trùng giờ → 409</p>
-<p class="step"><b>7.</b> Ghi cùng lúc: lịch, slot, đề xuất, mục chờ</p>
-<p class="step"><b>8.</b> Vô hiệu đề xuất khác của cùng mục chờ</p>
-</div>
-</div>
-<div class="arrow-col in" style="--i:3"><x-shape kind="arrow-right"></x-shape></div>
-<div class="card in" style="--i:4">
-<p class="tag">OUTPUT</p>
-<h3>201 + lịch hẹn</h3>
-<ul>
-<li>Lịch: chờ xác nhận</li>
-<li>Slot: đã đặt</li>
-<li>Đề xuất: đã nhận</li>
-<li>Mục chờ: đã xếp lịch</li>
-</ul>
-</div>
-</div>
-<aside>Mọi kiểm tra chạy sau khi đã khóa slot và đề xuất, nên trạng thái đọc được không thể đổi giữa chừng. Bất kỳ bước nào lỗi thì cả giao dịch rollback, không để lại lịch hẹn dở dang.</aside>
-</section>
-<section id="accept" data-transition="fade">
-<p class="eyebrow">TASK T6 · CODE</p>
-<h2>Bên trong giao dịch chấp nhận</h2>
-<div class="split">
-<p class="code in" style="--i:0"><span class="c">// offerService.acceptOffer() — rút gọn</span><br><span class="k">const</span> slot&#160; = <span class="k">await</span> slotRepo.findForUpdate(client, slotId);<br><span class="k">const</span> offer = <span class="k">await</span> offerRepo.findForUpdate(client, offerId);<br>assertOwner(offer, user);&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">// 403</span><br>assertRespondable(offer);&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">// 409 hết hạn</span><br><span class="k">if</span> (slot.status !== <span class="s">"available"</span>)<br>&#160;&#160;<span class="k">throw</span> httpError(409, <span class="s">"Khung giờ đã được đặt"</span>);<br><span class="k">if</span> (<span class="k">await</span> appointmentRepo.hasOverlappingActive(<br>&#160;&#160;&#160;&#160;&#160;&#160;client, user.patientId, slotId))<br>&#160;&#160;<span class="k">throw</span> httpError(409, <span class="s">"Bạn đã có lịch hẹn trùng giờ"</span>);<br><span class="k">await</span> waitlistRepo.markScheduled(client, offer.entryId);<br><span class="k">await</span> slotRepo.updateStatus(client, slotId, <span class="s">"booked"</span>);<br><span class="k">const</span> appt = <span class="k">await</span> appointmentRepo.create(client, {…});<br><span class="k">await</span> offerRepo.markAccepted(client, offerId, appt.id);<br><span class="k">await</span> client.query(<span class="s">"commit"</span>);</p>
-<div class="notes card in" style="--i:1">
-<p class="tag">THỨ TỰ KHÓA</p>
-<p class="small">Slot, rồi đề xuất, rồi mục chờ — cùng một thứ tự ở mọi luồng để tránh deadlock.</p>
-<p class="tag">HẾT HẠN</p>
-<p class="small">So expires_at với now() của CSDL ngay trong giao dịch, không phụ thuộc worker đã chạy hay chưa.</p>
-<p class="tag">LỖI GIỮA CHỪNG</p>
-<p class="small">Rollback toàn bộ. Lỗi trùng chỉ mục đổi thành 409 tiếng Việt, không lộ SQL.</p>
-</div>
-</div>
-<aside>Code rút gọn từ src/services/offerService.js, dòng 46 đến 104. Không gọi lại bookAppointment của luồng cũ, vì service không được gọi service và vì hàm cũ đổi âm thầm giá trị type lạ; thay vào đó dùng lại repository và mẫu giao dịch của nó.</aside>
 </section>
 <section id="race" data-transition="fade">
 <p class="eyebrow">TASK T6 · ĐỒNG THỜI</p>

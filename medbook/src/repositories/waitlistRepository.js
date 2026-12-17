@@ -113,12 +113,30 @@ async function listMyStatus(patientId) {
   );
 }
 
-async function findExpiredPendingOfferIdsByPatient(patientId) {
+/**
+ * BR-05 — id các offer "dang_cho" đã quá expires_at. Lọc tùy chọn:
+ * - patientId: offer của một bệnh nhân (myStatus, AC-04);
+ * - slotId: offer của một slot (T7b — index one_active_offer_per_slot ⇒ tối đa 1 dòng);
+ * - không lọc: toàn bộ (T7b — danh sách slot công khai).
+ * Gộp từ findExpiredPendingOfferIdsByPatient cũ (CR-02).
+ */
+async function findExpiredPendingOfferIds({ patientId, slotId } = {}) {
+  const params = [];
+  let where = "where wo.status = 'dang_cho' and wo.expires_at < now()";
+  if (patientId) {
+    params.push(patientId);
+    where += ` and we.patient_id = $${params.length}`;
+  }
+  if (slotId) {
+    params.push(slotId);
+    where += ` and wo.slot_id = $${params.length}`;
+  }
   const rows = await query(
     `select wo.id from waitlist_offers wo
      join waitlist_entries we on we.id = wo.waitlist_entry_id
-     where we.patient_id = $1 and wo.status = 'dang_cho' and wo.expires_at < now()`,
-    [patientId],
+     ${where}
+     order by wo.id`,
+    params,
   );
   return rows.map((row) => row.id);
 }
@@ -300,7 +318,7 @@ module.exports = {
   updatePriority,
   listEntries,
   listMyStatus,
-  findExpiredPendingOfferIdsByPatient,
+  findExpiredPendingOfferIds,
   findTopCandidate,
   createOffer,
   peekOffer,

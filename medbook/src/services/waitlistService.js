@@ -159,7 +159,7 @@ async function removeEntry(entryId, user) {
  * một offer đã hết hạn; hết hạn được xử lý tại đây trước khi đọc, không cần tiến trình nền.
  */
 async function myStatus(patientId) {
-  const expiredOfferIds = await waitlistRepository.findExpiredPendingOfferIdsByPatient(patientId);
+  const expiredOfferIds = await waitlistRepository.findExpiredPendingOfferIds({ patientId });
   for (const offerId of expiredOfferIds) {
     // eslint-disable-next-line no-await-in-loop -- mỗi offer hết hạn cần giao dịch riêng
     await expireIfNeeded(offerId);
@@ -216,6 +216,49 @@ async function expireIfNeeded(offerId) {
 
   if (expiredSlotId) await processSlotFreedEvents();
   return Boolean(expiredEntryId);
+}
+
+/* ───────────────────────────  T7b — lazy-check tại các điểm chạm slot  ─────────────────────────── */
+
+/**
+ * AC-04 / BR-05 / BR-07 — một offer quá hạn mà chủ của nó không bao giờ mở app sẽ giữ slot
+ * mãi (slot bị ẩn, không đặt được, staff không sửa được). Các request chạm tới slot gọi hàm
+ * này TRƯỚC khi xử lý để đóng offer quá hạn và chuyển cho ứng viên kế tiếp (hoặc trả slot về
+ * công khai nếu hết ứng viên — AC-06). Mỗi offer dùng lại expireIfNeeded: giao dịch riêng,
+ * khóa entry → offer, kiểm tra lại trạng thái nên gọi trùng/đồng thời vẫn an toàn.
+ * Không dùng tiến trình nền (BR-05, Nguyên tắc II).
+ */
+async function expireOfferIds(offerIds) {
+  let expiredCount = 0;
+  for (const offerId of offerIds) {
+    try {
+      // eslint-disable-next-line no-await-in-loop -- mỗi offer hết hạn cần giao dịch riêng
+      if (await expireIfNeeded(offerId)) expiredCount += 1;
+    } catch (error) {
+      // CR-01 — lazy-check là bước phụ của request chạm slot: lỗi khi đóng một offer
+      // (vd. deadlock) không được làm hỏng request chính. expireIfNeeded đã rollback,
+      // offer vẫn "dang_cho" và sẽ được thử lại ở lần chạm sau.
+      console.error(`[waitlist] lazy-expiry offer ${offerId} thất bại:`, error.message);
+    }
+  }
+  return expiredCount;
+}
+
+/** Điểm chạm danh sách slot công khai (BR-07a) — quét mọi offer quá hạn. */
+async function expireOverdueOffers() {
+  return expireOfferIds(await waitlistRepository.findExpiredPendingOfferIds());
+}
+
+/**
+ * Điểm chạm của MỘT slot cụ thể: đặt lịch (BR-07b) và staff sửa slot (BR-07c).
+ * slotId không hợp lệ → không làm gì, để service chính trả đúng lỗi cũ (Nguyên tắc I).
+ */
+async function expireOverdueOfferForSlot(slotId) {
+  const normalizedSlotId = toInt(slotId);
+  if (!normalizedSlotId) return 0;
+  return expireOfferIds(
+    await waitlistRepository.findExpiredPendingOfferIds({ slotId: normalizedSlotId }),
+  );
 }
 
 /* ───────────────────────────  US-05 — chấp nhận đề xuất  ─────────────────────────── */
@@ -409,4 +452,6 @@ module.exports = {
   acceptOffer,
   rejectOffer,
   processSlotFreedEvents,
+  expireOverdueOffers,
+  expireOverdueOfferForSlot,
 };

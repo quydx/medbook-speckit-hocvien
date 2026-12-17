@@ -8,6 +8,9 @@ const router = express.Router();
 
 router.post("/appointments", demoAuth, requireRole("patient"), async (req, res, next) => {
   try {
+    // T7b (AC-04, BR-07b) — đóng offer quá hạn của slot trước khi đặt; nếu còn ứng viên
+    // kế tiếp thì slot được giữ cho người đó và lượt đặt này vẫn nhận 409 (Q-2).
+    await waitlistService.expireOverdueOfferForSlot(req.body.slotId);
     const appointment = await appointmentService.bookAppointment({
       slotId: req.body.slotId,
       patientId: req.user.patientId,

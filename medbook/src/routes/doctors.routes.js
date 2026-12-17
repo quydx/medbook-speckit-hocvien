@@ -32,6 +32,8 @@ router.get("/doctors", demoAuth, async (req, res, next) => {
 
 router.get("/doctors/:id/slots", demoAuth, async (req, res, next) => {
   try {
+    // T7b (AC-04, BR-07a) — lazy-check: đóng offer quá hạn trước khi liệt kê slot công khai.
+    await waitlistService.expireOverdueOffers();
     res.json({
       data: await slotRepository.listAvailableByDoctor(toInt(req.params.id), req.query.date),
     });
@@ -42,6 +44,7 @@ router.get("/doctors/:id/slots", demoAuth, async (req, res, next) => {
 
 router.get("/slots/available", demoAuth, async (req, res, next) => {
   try {
+    await waitlistService.expireOverdueOffers(); // T7b (AC-04, BR-07a)
     res.json({ data: await slotRepository.listAvailable() });
   } catch (error) {
     next(error);
@@ -66,6 +69,8 @@ router.post("/slots", demoAuth, requireRole("staff"), async (req, res, next) => 
 
 router.put("/slots/:id", demoAuth, requireRole("staff"), async (req, res, next) => {
   try {
+    // T7b (AC-04, BR-07c) — offer quá hạn không còn được coi là "đang giữ" slot này.
+    await waitlistService.expireOverdueOfferForSlot(req.params.id);
     const slot = await slotService.updateSlot({ id: req.params.id, ...req.body });
     // Architecture Decision Option C — route gọi Offer Engine sau commit, giống luồng
     // hủy lịch (xem appointments.routes.js); vô hại khi PUT không mở lại slot nào.
